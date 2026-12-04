@@ -1,0 +1,24 @@
+
+name: Render War of the Bucket 3D Short
+on: [push, workflow_dispatch]
+jobs:
+  render:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v3
+      - name: Setup Node.js
+        uses: actions/setup-node@v3
+        with:
+          node-version: 20
+          cache: npm
+      - name: Install dependencies
+        run: npm ci
+      - name: Ensure Browsers
+        run: npx rimraf node_modules/@remotion/compositor-* && npx remotion browsers ensure
+      - name: Render Video
+        run: npx remotion render src/index.ts WarOfTheBucket out/war-of-the-bucket-final.mp4 --gl=angle --concurrency=4
+      - name: Upload Artifacts
+        uses: actions/upload-artifact@v3
+        with:
+          name: war-of-the-bucket-final-mp4
+          path: out/war-of-the-bucket-final.mp4
